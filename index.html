@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ayan Games</title>
+    <meta name="description" content="Real-time online multiplayer gaming platform featuring classic Tic-Tac-Toe and 2D Arcade Fighting arena with live room matchmaking, AI bots, and custom battles." />
+    <meta property="og:title" content="Ayan Games" />
+    <meta property="og:description" content="Real-time online multiplayer gaming platform featuring classic Tic-Tac-Toe and 2D Arcade Fighting arena with live room matchmaking, AI bots, and custom battles." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#090a10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ayan Games" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        // 1. Stub Vite HMR WebSocket in iframe preview environment where HMR WebSocket is not routed
+        const OriginalWebSocket = window.WebSocket;
+        if (OriginalWebSocket) {
+          const PatchedWebSocket = function(url, protocols) {
+            const isViteHmr = 
+              (typeof protocols === 'string' && protocols.includes('vite')) ||
+              (Array.isArray(protocols) && protocols.some(p => typeof p === 'string' && p.includes('vite'))) ||
+              (typeof url === 'string' && (url.includes('token=') || url.includes('/@vite/client')));
+
+            if (isViteHmr) {
+              const listeners = { open: [], message: [], close: [], error: [] };
+              const mockWs = {
+                OPEN: 1,
+                CLOSED: 3,
+                CLOSING: 2,
+                CONNECTING: 0,
+                readyState: 1, // Instantly OPEN so Vite client never throws 'WebSocket closed without opened'
+                bufferedAmount: 0,
+                extensions: '',
+                protocol: 'vite-hmr',
+                url: String(url),
+                binaryType: 'blob',
+                addEventListener(type, callback) {
+                  if (listeners[type]) listeners[type].push(callback);
+                  if (type === 'open') {
+                    setTimeout(() => {
+                      try { callback({ type: 'open', target: mockWs }); } catch (err) {}
+                    }, 0);
+                  }
+                },
+                removeEventListener(type, callback) {
+                  if (listeners[type]) {
+                    listeners[type] = listeners[type].filter(cb => cb !== callback);
+                  }
+                },
+                dispatchEvent() { return true; },
+                send() {},
+                close() {
+                  mockWs.readyState = 3;
+                },
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null,
+              };
+              return mockWs;
+            }
+
+            return protocols !== undefined ? new OriginalWebSocket(url, protocols) : new OriginalWebSocket(url);
+          };
+
+          PatchedWebSocket.prototype = OriginalWebSocket.prototype;
+          PatchedWebSocket.CONNECTING = 0;
+          PatchedWebSocket.OPEN = 1;
+          PatchedWebSocket.CLOSING = 2;
+          PatchedWebSocket.CLOSED = 3;
+          window.WebSocket = PatchedWebSocket;
+        }
+
+        // 2. Global error & rejection filters for any Vite HMR transient notices
+        const isHmrError = function(target) {
+          if (!target) return false;
+          const str = target.message || target.reason?.message || target.reason || (typeof target === 'string' ? target : '');
+          const errString = String(str);
+          return (
+            errString.includes('WebSocket closed without opened') ||
+            errString.includes('[@vite/client]') ||
+            errString.includes('vite-hmr')
+          );
+        };
+
+        window.addEventListener('unhandledrejection', function(e) {
+          if (isHmrError(e.reason)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          }
+        }, true);
+
+        window.addEventListener('error', function(e) {
+          if (isHmrError(e.error) || isHmrError(e.message)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          }
+        }, true);
+
+        const _origConsoleError = console.error;
+        console.error = function(...args) {
+          if (args.some(arg => isHmrError(arg))) {
+            return;
+          }
+          _origConsoleError.apply(console, args);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

@@ -1,0 +1,6 @@
+{
+  "name": "ArcadeVerse Online: Tic-Tac-Toe & Brawl Arena",
+  "description": "Real-time online multiplayer gaming platform featuring classic Tic-Tac-Toe and 2D Arcade Fighting arena with live room matchmaking, AI bots, and custom battles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

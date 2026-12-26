@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "User Profile",
+      "description": "Private player profile synced across devices with Google/OAuth authentication.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatar": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "provider": { "type": "string", "enum": ["google", "github", "discord", "gmail"] },
+        "preferredRegion": { "type": "string", "enum": ["auto", "eu-west3", "us-east1", "me-central1", "ap-south1"] },
+        "totalWins": { "type": "number" },
+        "totalLosses": { "type": "number" },
+        "winStreak": { "type": "number" },
+        "dailyStreak": { "type": "number" },
+        "totalCoins": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "avatar", "provider", "preferredRegion", "totalWins", "totalLosses", "winStreak", "dailyStreak", "totalCoins", "createdAt", "updatedAt"]
+    },
+    "GlobalRoom": {
+      "title": "Global Room",
+      "description": "Public worldwide multiplayer room directory entry (contains no PII).",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[A-Z0-9_\\-]+$" },
+        "gameType": { "type": "string", "enum": ["tictactoe", "fighter", "floorislava", "chutesandladders"] },
+        "region": { "type": "string", "enum": ["eu-west3", "us-east1", "me-central1", "ap-south1"] },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostAvatar": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "playersCount": { "type": "number" },
+        "maxPlayers": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "full", "closed"] },
+        "isPublic": { "type": "boolean" },
+        "serverOrigin": { "type": "string", "minLength": 7, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "gameType", "region", "hostUid", "hostName", "hostAvatar", "playersCount", "maxPlayers", "status", "isPublic", "serverOrigin", "createdAt", "updatedAt"]
+    },
+    "PublicLeaderboardEntry": {
+      "title": "Public Leaderboard Entry",
+      "description": "Publicly visible player ranking entry with zero PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatar": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "region": { "type": "string", "enum": ["eu-west3", "us-east1", "me-central1", "ap-south1"] },
+        "totalWins": { "type": "number" },
+        "totalLosses": { "type": "number" },
+        "winStreak": { "type": "number" },
+        "dailyStreak": { "type": "number" },
+        "favoriteGame": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "avatar", "region", "totalWins", "totalLosses", "winStreak", "dailyStreak", "favoriteGame", "isPublic", "updatedAt"]
+    },
+    "CommentDoc": {
+      "title": "Community Comment",
+      "description": "Public player comment posted at the bottom of Ayan Games (no PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "gameTag": { "type": "string", "enum": ["general", "tictactoe", "fighter", "floorislava", "chutesandladders", "fighter3d", "education", "gamemaker"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "authorAvatar", "text", "gameTag", "isPublic", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Owner-only private user profile including email, stats, streak, and preferred server region."
+    },
+    "/globalRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GlobalRoom" },
+      "description": "Worldwide discoverable multiplayer room directory entries with server region tags."
+    },
+    "/publicLeaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/PublicLeaderboardEntry" },
+      "description": "Public leaderboard entries containing only non-PII display fields."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommentDoc" },
+      "description": "Public community comments posted at the bottom of the page with zero PII."
+    }
+  }
+}

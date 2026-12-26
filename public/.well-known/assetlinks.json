@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.arcadeverse.online",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:7F:0F:5C:CF:86:EB:0F:0E:6E:6A:B2:B3:6D:F9:6A:26:9C:A3:34:6A:F9:C3:57:9F:32:02:4A:A4:44"
+      ]
+    }
+  }
+]
